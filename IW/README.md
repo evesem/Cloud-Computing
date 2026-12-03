@@ -131,29 +131,29 @@ TimeCapsule проверяет капсулу перед постановкой 
 
 Все ресурсы созданы в `eu-central-1` и помечены `Lab=individual`. Тег state machine виден на скриншоте ниже. Номер аккаунта в отчёте и на скриншотах скрыт.
 
-![Список state machines](individual/screenshots/01-state-machine-list.png)
+![Список state machines](screenshots/01-state-machine-list.png)
 
-![История выполнений](individual/screenshots/02-executions-list.png)
+![История выполнений](screenshots/02-executions-list.png)
 
-![Тег Lab=individual](individual/screenshots/08-tags.png)
+![Тег Lab=individual](screenshots/08-tags.png)
 
 ### Результат успешного запуска
 
 Выполнение `ind-valid-001` завершилось статусом `SUCCEEDED`. В выходе есть результат валидации и `sns.MessageId` — подтверждение, что сообщение принято темой SNS.
 
-![Успешное выполнение](individual/screenshots/03-valid-execution.png)
+![Успешное выполнение](screenshots/03-valid-execution.png)
 
-![Вход и выход успешного выполнения](individual/screenshots/04-valid-input-output.png)
+![Вход и выход успешного выполнения](screenshots/04-valid-input-output.png)
 
 ### Проверка «что будет, если»
 
 **Неверный вход.** В `ind-invalid-002` не было поля `openAt`. Lambda не упала: она вернула `valid: false` и `errors: ["openAt is required"]`. Состояние `Choice` отправило выполнение в `RejectCapsule`, затем в `Fail`. Результат — `FAILED`, `error = InvalidCapsule`, `cause = Input did not pass the validator`. Публикации в SNS не было.
 
-![Отказ из-за неверного входа](individual/screenshots/06-what-if-invalid-input.png)
+![Отказ из-за неверного входа](screenshots/06-what-if-invalid-input.png)
 
 **Нехватка прав.** В определении временно заменили ARN темы на `...ind-timecapsule-scheduled-typo` и запустили `ind-wrong-topic-004`. Роль исполнения разрешает `sns:Publish` только на реальный ARN, поэтому IAM отклонил вызов: `SNS.AuthorizationErrorException`, `403`, `not authorized to perform: SNS:Publish on resource: ...-typo`. Выполнение завершилось `FAILED`. После проверки определение восстановили на реальный ARN.
 
-![Отказ из-за нехватки прав](individual/screenshots/05-what-if-wrong-topic.png)
+![Отказ из-за нехватки прав](screenshots/05-what-if-wrong-topic.png)
 
 **Почему это важно.** Оба отказа видимы в истории и не приводят к частичному результату: неверная капсула не отправляется, а ошибка прав не маскируется под «тема не найдена». Политика с конкретными ARN не даёт подменить ресурс: даже если в определении появится опечатка, вызов не уйдёт в чужую тему.
 
@@ -164,7 +164,7 @@ TimeCapsule проверяет капсулу перед постановкой 
 - Lambda-роль не имеет прав на SNS или Step Functions.
 - Входные данные и код не содержат секретов; номер аккаунта не публикуется.
 
-![Минимальная политика роли](individual/screenshots/07-iam-policy.png)
+![Минимальная политика роли](screenshots/07-iam-policy.png)
 
 ---
 
